@@ -1834,35 +1834,35 @@
         // Helper: Downside penalty triggers only when performance is below session mean (Z < 0)
         const penalty = (zVal, weight) => Math.max(0, -zVal) * weight;
 
-        // Two-Tiered Positional Formulas: Base Weights minus Archetype Downside Penalties
+        // Balanced Cleaned Molded Formulas: Base Weights minus Archetype Downside Penalties
         const rawFits = {
-          // CB: Rewards DQI/GAE/Clutch; docks players who cannot contain opponents (negative DQI)
-          CB:   (r.zDQI * 0.45) + (r.zGAE * 0.35) + (r.zClutch * 0.20) 
-                - penalty(r.zDQI, 0.30),
+          // CB: Containment (DQI), relative lift and isolated impact; docks negative RAPM
+          CB:   (r.zDQI * 0.35) + (r.zRelPM * 0.30) + (r.zRapm * 0.35)
+                - penalty(r.zRapm, 0.25),
 
-          // FB: Two-way transition engine; docks players who leak goals (negative GAE)
-          FB:   (r.zGAE * 0.30) + (r.zOff * 0.30) + (r.zMWC * 0.25) + (r.zDQI * 0.15) 
+          // FB: Two-way support with upset value; docks negative RAPM
+          FB:   (r.zOff * 0.15) + (r.zRelPM * 0.35) + (r.zRapm * 0.20) + (r.zMWC * 0.30)
+                - penalty(r.zRapm, 0.10),
+
+          // CDM: Central anchor that limits goals against; docks players who leak goals (negative GAE)
+          CDM:  (r.zGAE * 0.45) + (r.zScore * 0.15) + (r.zRelPM * 0.05) + (r.zRapm * 0.15) + (r.zWPA * 0.20)
                 - penalty(r.zGAE, 0.25),
 
-          // CDM: Central anchor & isolated impact; docks mental errors/choking leads (negative Clutch)
-          CDM:  (r.zGAE * 0.35) + (r.zRapm * 0.35) + (r.zWPA * 0.30) 
-                - penalty(r.zClutch, 0.30),
+          // CM: Two-way match controller; docks negative RAPM
+          CM:   (r.zOff * 0.30) + (r.zScore * 0.25) + (r.zRelPM * 0.20) + (r.zClutch * 0.25)
+                - penalty(r.zRapm, 0.20),
 
-          // CM: Two-way match controller; docks negative teammate drag (negative Rel ±)
-          CM:   (r.zScore * 0.35) + (r.zRelPM * 0.35) + (r.zGCR * 0.30) 
-                - penalty(r.zRelPM, 0.30),
+          // CAM: Isolated impact playmaker & upset generator; docks negative RAPM
+          CAM:  (r.zRapm * 0.45) + (r.zMWC * 0.25) + (r.zGCR * 0.30)
+                - penalty(r.zRapm, 0.25),
 
-          // CAM: Playmaker & upset generator; docks disappearing against equal/better teams (negative MWC)
-          CAM:  (r.zMWC * 0.40) + (r.zClutch * 0.30) + (r.zOff * 0.30) 
-                - penalty(r.zMWC, 0.30),
-
-          // Wing: High-event wide driver; docks passive play pinned in own half (negative GCR)
-          Wing: (r.zGCR * 0.40) + (r.zOPR * 0.35) + (r.zRapm * 0.25) 
-                - penalty(r.zGCR, 0.25),
+          // Wing: High-event wide driver; docks negative RAPM
+          Wing: (r.zOff * 0.15) + (r.zScore * 0.45) + (r.zGCR * 0.40)
+                - penalty(r.zRapm, 0.20),
 
           // ST: Primary finisher; docks lack of multi-goal scoring ceiling (negative OPR)
-          ST:   (r.zOff * 0.50) + (r.zOPR * 0.35) + (r.zGCR * 0.15) 
-                - penalty(r.zOPR, 0.30)
+          ST:   (r.zOPR * 0.20) + (r.zRelPM * 0.25) + (r.zRapm * 0.35) + (r.zClutch * 0.20)
+                - penalty(r.zOPR, 0.25)
         };
 
         // Scale to 20-99% using expanded dispersion multiplier (20)
